@@ -1,3 +1,7 @@
+鑫钰desk
+基于 CrossDesk v1.7.7 修改（2026-12-02） · Copyright © 2026 JUNKUN DI and CrossDesk contributors
+Source: https://github.com/SakuraMoko/xinyu-desk
+
 CrossDesk 开源软件权利说明 / Open-source software rights
 
 CrossDesk 按 GNU GPL 第 3 版发布，MiniRTC 按 GNU LGPL 第 3 版发布。

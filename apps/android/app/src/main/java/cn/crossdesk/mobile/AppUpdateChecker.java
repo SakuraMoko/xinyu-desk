@@ -16,7 +16,7 @@ final class AppUpdateChecker {
     String availableVersion = "";
 
     AppUpdateChecker(String currentVersion, Runnable changed) {
-        this(currentVersion, RemoteVersionCheck.ReleaseRequest::start,
+        this(currentVersion, completion -> () -> {},
                 NativeSession::nCheckMobileUpdate, changed);
     }
 

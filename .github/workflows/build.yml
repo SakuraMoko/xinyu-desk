@@ -1,4 +1,4 @@
-name: Build and Release
+name: Build Windows (optional Android and iOS)
 
 on:
   push:
@@ -21,6 +21,11 @@ on:
         description: "Hotfix patch number, for example 1 or 2. Use 0 for a normal build."
         required: false
         default: "0"
+      build_mobile:
+        description: "Also build Android and iOS in this run."
+        required: false
+        type: boolean
+        default: false
       sign_windows_test:
         description: "Submit the Windows installer to SignPath using test-signing."
         required: false
@@ -39,11 +44,11 @@ permissions:
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   XMAKE_MIN_VERSION: "3.1.1"
-  CROSSDESK_UPDATE_PUBLIC_KEY: ${{ vars.CROSSDESK_UPDATE_PUBLIC_KEY }}
   CROSSDESK_DESKTOP_VERSION: ${{ inputs.desktop_version }}
 
 jobs:
   prepare-version:
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'kunkundi/crossdesk'
     name: Resolve desktop version
     runs-on: ubuntu-24.04
     outputs:
@@ -103,6 +108,7 @@ jobs:
           echo "Desktop version: ${VERSION_NUM}"
 
   build-linux:
+    if: github.repository == 'kunkundi/crossdesk'
     name: Build Linux (${{ matrix.arch }})
     needs: prepare-version
     runs-on: ${{ matrix.runner }}
@@ -226,6 +232,7 @@ jobs:
 
   # macOS
   build-macos:
+    if: github.repository == 'kunkundi/crossdesk'
     name: Build on macOS
     needs: prepare-version
     runs-on: ${{ matrix.runner }}
@@ -398,6 +405,7 @@ jobs:
 
   # iOS (also available as a standalone workflow)
   build-ios:
+    if: inputs.build_mobile || github.repository == 'kunkundi/crossdesk'
     name: Build iOS
     uses: ./.github/workflows/build-ios.yml
     with:
@@ -407,6 +415,7 @@ jobs:
 
   # Android (also available as a standalone workflow)
   build-android:
+    if: inputs.build_mobile || github.repository == 'kunkundi/crossdesk'
     name: Build Android
     uses: ./.github/workflows/build-android.yml
     with:
@@ -420,6 +429,7 @@ jobs:
     needs: prepare-version
     runs-on: windows-2022
     env:
+      USE_CUDA: ${{ github.repository == 'kunkundi/crossdesk' && 'true' || 'false' }}
       VERSION_NUM: ${{ needs.prepare-version.outputs.version }}
       XMAKE_GLOBALDIR: D:\xmake_global
     steps:
@@ -443,6 +453,7 @@ jobs:
           minimum-version: ${{ env.XMAKE_MIN_VERSION }}
 
       - name: Prepare CUDA dependencies
+        if: env.USE_CUDA == 'true'
         working-directory: ${{ runner.temp }}
         run: |
           xmake repo -u
@@ -472,20 +483,6 @@ jobs:
           Write-Host "Resolved CUDA_PATH = $cudaPath"
           Pop-Location
 
-      - name: Download INetC plugin
-        shell: powershell
-        run: |
-          $url = "https://github.com/DigitalMediaServer/NSIS-INetC-plugin/releases/download/v1.0.5.7/InetC.zip"
-          $out = "$env:RUNNER_TEMP\InetC.zip"
-          Invoke-WebRequest -Uri $url -OutFile $out
-          Expand-Archive $out -DestinationPath "$env:RUNNER_TEMP\InetC" -Force
-
-          $source = "$env:RUNNER_TEMP\InetC\x86-unicode\INetC.dll"
-          $target = "C:\Program Files (x86)\NSIS\Plugins\x86-unicode\INetC.dll"
-
-          Write-Host "Copying $source to $target"
-          Copy-Item $source $target -Force
-
       - name: Copy nsProcess plugin to NSIS folder
         run: |
           $nsisPluginDir = "C:\Program Files (x86)\NSIS\Plugins\x86-unicode"
@@ -493,7 +490,7 @@ jobs:
 
       - name: Build CrossDesk
         run: |
-          xmake f --CROSSDESK_VERSION=${{ env.VERSION_NUM }} --USE_CUDA=true -y
+          xmake f --CROSSDESK_VERSION=${{ env.VERSION_NUM }} --USE_CUDA=${{ env.USE_CUDA }} -y
           xmake b -vy crossdesk
 
       - name: Package
@@ -502,7 +499,7 @@ jobs:
           & "${{ github.workspace }}\apps\desktop\scripts\windows\pkg_x64.ps1" $env:VERSION_NUM
 
       - name: Upload unsigned Windows installer for test signing
-        if: github.event_name == 'workflow_dispatch' && inputs.sign_windows_test
+        if: github.repository == 'kunkundi/crossdesk' && github.event_name == 'workflow_dispatch' && inputs.sign_windows_test
         id: upload-unsigned-windows-installer
         uses: actions/upload-artifact@v7
         with:
@@ -512,7 +509,7 @@ jobs:
           retention-days: 1
 
       - name: Sign Windows installer with SignPath test certificate
-        if: github.event_name == 'workflow_dispatch' && inputs.sign_windows_test
+        if: github.repository == 'kunkundi/crossdesk' && github.event_name == 'workflow_dispatch' && inputs.sign_windows_test
         uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -527,7 +524,7 @@ jobs:
             version: ${{ toJSON(env.VERSION_NUM) }}
 
       - name: Verify and use test-signed Windows installer
-        if: github.event_name == 'workflow_dispatch' && inputs.sign_windows_test
+        if: github.repository == 'kunkundi/crossdesk' && github.event_name == 'workflow_dispatch' && inputs.sign_windows_test
         shell: pwsh
         run: |
           $installerName = "crossdesk-win-x64-${{ env.VERSION_NUM }}.exe"
@@ -549,7 +546,7 @@ jobs:
 
       - name: Build Portable CrossDesk
         run: |
-          xmake f --CROSSDESK_VERSION=${{ env.VERSION_NUM }} --USE_CUDA=true --CROSSDESK_PORTABLE=true -y
+          xmake f --CROSSDESK_VERSION=${{ env.VERSION_NUM }} --USE_CUDA=${{ env.USE_CUDA }} --CROSSDESK_PORTABLE=true -y
           xmake b -vy crossdesk
 
       - name: Package Portable
@@ -593,6 +590,9 @@ jobs:
             }
           }
 
+          Copy-Item LICENSE (Join-Path $portableDir "LICENSE-GPL-3.0.txt")
+          Copy-Item deps/submodules/minirtc/LICENSE (Join-Path $portableDir "LICENSE-MiniRTC-LGPL-3.0.txt")
+          Copy-Item apps/android/licenses/OPEN_SOURCE_NOTICE.txt $portableDir
           Compress-Archive -Path "$portableDir\*" -DestinationPath "${{ github.workspace }}\crossdesk-win-x64-portable-${{ env.VERSION_NUM }}.zip"
 
       - name: Upload artifact
@@ -606,11 +606,12 @@ jobs:
         with:
           name: crossdesk-win-x64-portable-${{ env.VERSION_NUM }}
           path: ${{ github.workspace }}/crossdesk-win-x64-portable-${{ env.VERSION_NUM }}.zip
+          if-no-files-found: error
 
   sign-android:
     name: Sign Android release
     needs: build-android
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'kunkundi/crossdesk' && startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/sign-android.yml
     with:
       version: ${{ needs.build-android.outputs.version }}
@@ -622,7 +623,7 @@ jobs:
 
   release:
     name: Publish Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'kunkundi/crossdesk' && startsWith(github.ref, 'refs/tags/v')
     needs: [prepare-version, build-linux, build-macos, build-ios, build-android, sign-android, build-windows-x64]
     runs-on: ubuntu-latest
     concurrency:

@@ -42,7 +42,7 @@ permissions:
 jobs:
   build:
     name: Build on iOS (arm64)
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 120
     outputs:
       version: ${{ steps.ios_version.outputs.version }}
@@ -50,7 +50,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       CROSSDESK_SOURCE_TAG: ${{ inputs.source_tag || '' }}
       IOS_DEPLOYMENT_TARGET: "16.0"
-      EXPECTED_IOS_SDK: "27.1"
+      EXPECTED_IOS_SDK: "26.2"
       # Exercise the minimum supported version; local builds may use newer Xmake.
       XMAKE_MIN_VERSION: "3.1.1"
 
@@ -94,10 +94,10 @@ jobs:
           echo "VERSION_NUM=${VERSION_NUM}" >> "${GITHUB_ENV}"
           echo "VERSION_NUM=${VERSION_NUM}"
 
-      - name: Select Xcode 27.1
+      - name: Select Xcode 26.3
         shell: bash
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
           if [[ "${SDK_VERSION}" != "${EXPECTED_IOS_SDK}" ]]; then
@@ -180,7 +180,7 @@ jobs:
         id: native-cache-key
         shell: bash
         env:
-          CACHE_ENVIRONMENT: ${{ runner.os }}-${{ runner.arch }}-ios-arm64-source-v3-xcode27.1-min16-xmake${{ env.XMAKE_MIN_VERSION }}-python${{ steps.python.outputs.python-version }}
+          CACHE_ENVIRONMENT: ${{ runner.os }}-${{ runner.arch }}-ios-arm64-source-v3-xcode26.3-min16-xmake${{ env.XMAKE_MIN_VERSION }}-python${{ steps.python.outputs.python-version }}
           RECIPE_HASH: ${{ hashFiles('apps/ios/scripts/build_minirtc_ios.sh', 'deps/submodules/minirtc/thirdparty/**') }}
           DEPENDENCY_HASH: ${{ hashFiles('xmake.lua', 'deps/submodules/minirtc/xmake.lua') }}
         run: |
@@ -198,7 +198,7 @@ jobs:
         with:
           xmake-version: "${{ env.XMAKE_MIN_VERSION }}"
           actions-cache-folder: ${{ runner.temp }}/crossdesk-ios-xmake-toolchain
-          actions-cache-key: ios-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-image${{ steps.native-cache-key.outputs.image }}-xcode27.1
+          actions-cache-key: ios-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-image${{ steps.native-cache-key.outputs.image }}-xcode26.3
 
       # Keep recipe/patch and toolchain changes outside the fallback boundary.
       - name: Restore native dependencies
@@ -348,6 +348,8 @@ jobs:
 
           mkdir -p "${PACKAGE_DIR}"
           cp -R "${APP_PATH}" "${PACKAGE_DIR}/"
+          cp LICENSE "${PACKAGE_DIR}/LICENSE-GPL-3.0.txt"
+          cp deps/submodules/minirtc/LICENSE "${PACKAGE_DIR}/LICENSE-MiniRTC-LGPL-3.0.txt"
           cp apps/ios/licenses/sources.json "${PACKAGE_DIR}/ThirdPartySources.json"
           cp apps/ios/licenses/OPEN_SOURCE_NOTICE.txt "${PACKAGE_DIR}/OPEN_SOURCE_NOTICE.txt"
           cp "${APP_PATH}/SourceMetadata.json" "${PACKAGE_DIR}/SourceMetadata.json"

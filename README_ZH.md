@@ -1,3 +1,10 @@
+# 鑫钰desk
+
+基于 CrossDesk v1.7.7 修改（2026-12-02）。原作者与贡献者保留版权。 Windows、Android、iOS 的构建、配置与更新见 [鑫钰desk 构建和上游同步](docs/XINYU_UPSTREAM_SYNC.md)。
+
+<details>
+<summary>上游 CrossDesk 项目说明</summary>
+
 <div align="center">
   <img src="docs/images/crossdesk-banner.svg" width="420" alt="CrossDesk 标志：图标在左，双色文字在右" />
   <p>轻量、跨平台的远程桌面，支持电脑、浏览器、移动端和终端连接，用桌面墙集中查看与操控多台设备。</p>
@@ -385,3 +392,5 @@ CrossDesk 使用 SignPath.io 为本仓库构建的官方 Windows 发布包提供
 
 - **Committers and reviewers（代码提交与审核）：** [kunkundi](https://github.com/kunkundi)
 - **Approvers（签名审批）：** [kunkundi](https://github.com/kunkundi)
+
+</details>

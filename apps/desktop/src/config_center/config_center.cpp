@@ -86,7 +86,12 @@ int ConfigCenter::Load() {
       LOG_ERROR("Cannot read existing configuration; restricting incoming connections");
       return -1;
     }
-    Save();
+    enable_self_hosted_ = true;
+    signal_server_host_ = "desk.dianchuang.club";
+    signal_server_port_ = 443;
+    if (Save() < 0) {
+      LOG_ERROR("Cannot save initial signal server settings");
+    }
     return -1;
   }
 

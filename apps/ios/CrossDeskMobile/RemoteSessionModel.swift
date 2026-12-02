@@ -301,10 +301,13 @@ struct SignalServerConfiguration: Equatable {
     let signalPort: Int
 
     static let official = Self(host: "api.crossdesk.cn", signalPort: 9099)
+    static let preset = Self(host: "desk.dianchuang.club", signalPort: 443)
     private static let customServerKey = "crossdesk.mobile.custom-signal-server"
 
     static func loadCustom() -> Self? {
+        guard UserDefaults.standard.object(forKey: customServerKey) != nil else { return preset }
         guard let saved = UserDefaults.standard.dictionary(forKey: customServerKey),
+              (saved["enabled"] as? Bool) != false,
               let host = (saved["host"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !host.isEmpty,
               let port = saved["port"] as? Int, (1...65535).contains(port) else { return nil }
@@ -315,7 +318,7 @@ struct SignalServerConfiguration: Equatable {
         if let server {
             UserDefaults.standard.set(["host": server.host, "port": server.signalPort], forKey: customServerKey)
         } else {
-            UserDefaults.standard.removeObject(forKey: customServerKey)
+            UserDefaults.standard.set(["enabled": false], forKey: customServerKey)
         }
     }
 }
@@ -387,7 +390,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     let bridge = CrossDeskRTCBridge()
     let pictureInPicture = RemotePictureInPicture()
     let announcements = AnnouncementInbox()
-    let appUpdates = AppUpdateChecker()
     private var appIsActive = false
     private lazy var audioPlayer = RemoteAudioPlayer()
     private var activeRemoteID = ""
@@ -395,8 +397,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     private var remoteAppVersion = ""
     private var remoteHostInfoReceived = false
     private var remoteVersionCheckAttempted = false
-    private var remoteVersionCheckGeneration = UUID()
-    private var remoteVersionCheckTask: URLSessionDataTask?
     private static let remoteUpdateNotice = NSLocalizedString("被控端版本过低，请升级到最新版本。", comment: "")
     private var pendingRememberPassword = false
     private var connectionRecorded = false
@@ -464,7 +464,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     deinit {
         privacyTimer?.invalidate()
         presenceTimer?.invalidate()
-        remoteVersionCheckTask?.cancel()
     }
 
     var privacyNoticeVisible: Bool { privacyNotice.isVisible }
@@ -475,7 +474,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         appIsActive = true
         AppOrientation.resume()
         pictureInPicture.didBecomeActive()
-        appUpdates.setEnabled(hasNetworkConsent)
         privacyNotice.didBecomeActive(hasNetworkConsent: hasNetworkConsent)
         refreshRecentConnectionPresenceAfterForeground()
         refreshAnnouncements()
@@ -484,7 +482,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
 
     func applicationDidEnterBackground() {
         appIsActive = false
-        appUpdates.setEnabled(false)
         privacyNotice.didEnterBackground()
         suspendVideoForBackground()
         suspendPresenceMonitoring()
@@ -501,7 +498,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     func acceptNetworkConsent() {
         privacyPreferences.setNetworkConsent(true)
         hasNetworkConsent = true
-        appUpdates.setEnabled(appIsActive)
         privacyNotice.dismiss()
         configureBridge()
     }
@@ -514,7 +510,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     func revokeNetworkConsent() {
         privacyPreferences.setNetworkConsent(false)
         hasNetworkConsent = false
-        appUpdates.setEnabled(false)
         signalConnected = false
         stopPresenceMonitoring()
         invalidatePresence()
@@ -752,7 +747,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         connectionStatus = NSLocalizedString("未连接", comment: "")
         audioPlayer.endSession()
         AppOrientation.endSession()
-        appUpdates.checkIfNeeded()
     }
 
     func retry() {
@@ -768,9 +762,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
 
     private func resetRemoteHostInfo() {
         remoteServiceAvailable = false
-        remoteVersionCheckTask?.cancel()
-        remoteVersionCheckTask = nil
-        remoteVersionCheckGeneration = UUID()
         remoteVersionCheckAttempted = false
         remoteAppVersion = ""
         remotePlatform = .unknown
@@ -788,32 +779,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
             remoteUpdateMessage = Self.remoteUpdateNotice
             return
         }
-        let generation = remoteVersionCheckGeneration
-        let appVersion = remoteAppVersion
-        // Only public release metadata is fetched; no peer ID or version is sent.
-        let url = URL(string: "https://version.crossdesk.cn/version.json")!
-        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData,
-                                 timeoutInterval: 15)
-        remoteVersionCheckTask = URLSession.shared.dataTask(with: request) {
-            [weak self] data, response, error in
-            let latest: String?
-            if error == nil, let data,
-               (response as? HTTPURLResponse)?.statusCode == 200 {
-                latest = CrossDeskRTCBridge.availableUpdate(appVersion: appVersion,
-                                                            releaseJSON: data)
-            } else {
-                latest = nil
-            }
-            DispatchQueue.main.async { [weak self] in
-                guard let self,
-                      self.remoteVersionCheckGeneration == generation,
-                      self.isConnected else { return }
-                self.remoteVersionCheckTask = nil
-                guard latest != nil else { return }
-                self.remoteUpdateMessage = Self.remoteUpdateNotice
-            }
-        }
-        remoteVersionCheckTask?.resume()
     }
 
     func savedPassword(for remoteID: String) -> String {
