@@ -37,6 +37,7 @@
 #include "session_helper_shared.h"
 #include "../virtual_display/usbmmidd_virtual_display.h"
 #include "wgc_plugin_capturer.h"
+#include "windows_capture_video_scale.h"
 #include "../winrt_apartment.h"
 #include "../privacy/privacy_cursor_guard.h"
 
@@ -654,6 +655,29 @@ void ScreenCapturerWin::EmitCapturedFrame(
     ~RestoreFrameSource() { current_frame_from_secure_desktop = previous; }
   } restore_source{
       std::exchange(current_frame_from_secure_desktop, from_secure_desktop)};
+
+  const auto video_size = WindowsCaptureVideoSize(width, height);
+  if (width > 0 && height > 0 &&
+      (video_size.width != width || video_size.height != height)) {
+    auto* frame = native_frame_pool_ ?
+        ScaleCapturedFrame(*native_frame_pool_, data, size, width, height,
+                           native_frame, video_size) : nullptr;
+    if (!frame) {
+      if (!video_scale_error_logged_.exchange(true, std::memory_order_relaxed)) {
+        LOG_WARN("Windows capturer: failed to scale {}x{} video to {}x{}",
+                 width, height, video_size.width, video_size.height);
+      }
+      return;
+    }
+    if (!video_scale_logged_.exchange(true, std::memory_order_relaxed)) {
+      LOG_INFO("Windows capturer: video scaled from {}x{} to {}x{}", width,
+               height, video_size.width, video_size.height);
+    }
+    cb_orig_(nullptr, static_cast<int>(frame->Size()), video_size.width,
+             video_size.height, stream_id, frame->Descriptor());
+    frame->Release();
+    return;
+  }
 
   // Privacy is a local, capture-excluded window. Always deliver the actual
   // desktop pixels, including while that window is starting or stopping.

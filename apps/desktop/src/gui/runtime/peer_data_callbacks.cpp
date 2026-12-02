@@ -33,6 +33,7 @@
 #if _WIN32
 #include "desktop_transition_policy.h"
 #include "interactive_desktop.h"
+#include "normalized_display_point.h"
 #include "service_host.h"
 #include "unattended_config.h"
 #endif
@@ -47,21 +48,11 @@ bool BuildAbsoluteMousePosition(const std::vector<DisplayInfo> &displays,
                                 int display_index, float normalized_x,
                                 float normalized_y, int *absolute_x_out,
                                 int *absolute_y_out) {
-  if (absolute_x_out == nullptr || absolute_y_out == nullptr ||
-      display_index < 0 || display_index >= static_cast<int>(displays.size())) {
+  if (display_index < 0 || display_index >= static_cast<int>(displays.size())) {
     return false;
   }
-
-  const DisplayInfo &display = displays[display_index];
-  if (display.width <= 0 || display.height <= 0) {
-    return false;
-  }
-
-  const float clamped_x = std::clamp(normalized_x, 0.0f, 1.0f);
-  const float clamped_y = std::clamp(normalized_y, 0.0f, 1.0f);
-  *absolute_x_out = static_cast<int>(clamped_x * display.width) + display.left;
-  *absolute_y_out = static_cast<int>(clamped_y * display.height) + display.top;
-  return true;
+  return MapNormalizedDisplayPoint(displays[display_index], normalized_x,
+                                   normalized_y, absolute_x_out, absolute_y_out);
 }
 
 void LogSecureDesktopInputBlocked(uint32_t *last_tick, const char *side,

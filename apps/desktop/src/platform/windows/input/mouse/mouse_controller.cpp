@@ -4,8 +4,8 @@
 #include <remote_action.h>
 
 #include <algorithm>
-#include <cmath>
 
+#include "normalized_display_point.h"
 #include "rd_log.h"
 #include "windows_input_injector.h"
 #include "windows_input_marker.h"
@@ -81,13 +81,13 @@ int PlatformMouseController::SendMouseCommand(RemoteAction remote_action,
   ScopedWindowsPhysicalCoordinates physical_coordinates;
 
   if (remote_action.type != ControlType::mouse) return 0;
-  if (!std::isfinite(remote_action.m.x) || !std::isfinite(remote_action.m.y))
+  int x = 0, y = 0;
+  if (!MapNormalizedDisplayPoint(display, remote_action.m.x, remote_action.m.y,
+                                 &x, &y))
     return -1;
   ip.type = INPUT_MOUSE;
-  ip.mi.dx = (LONG)(std::clamp(remote_action.m.x, 0.0f, 1.0f) *
-                    (display.width - 1)) + display.left;
-  ip.mi.dy = (LONG)(std::clamp(remote_action.m.y, 0.0f, 1.0f) *
-                    (display.height - 1)) + display.top;
+  ip.mi.dx = x;
+  ip.mi.dy = y;
 
   switch (remote_action.m.flag) {
     case MouseFlag::left_down:

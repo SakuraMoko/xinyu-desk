@@ -1,11 +1,39 @@
 package cn.crossdesk.mobile;
 
+import android.content.SharedPreferences;
+import androidx.test.platform.app.InstrumentationRegistry;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class VideoSettingsTest {
     private final RemoteVideoSettings.Values first=new RemoteVideoSettings.Values(1,30,2),second=new RemoteVideoSettings.Values(0,60,1);
     private void same(RemoteVideoSettings.Values expected,RemoteVideoSettings.Values actual){assertEquals(expected.quality,actual.quality);assertEquals(expected.frameRate,actual.frameRate);assertEquals(expected.preference,actual.preference);}
+
+    @Test public void firstConnectionUsesBalancedAt30FpsAndKeepsAnExplicitPreference(){
+        SharedPreferences preferences=InstrumentationRegistry.getInstrumentation().getTargetContext()
+                .getSharedPreferences("video-settings-test",0);
+        preferences.edit().clear().commit();
+        try {
+            same(new RemoteVideoSettings.Values(1,30,2),
+                    RemoteVideoSettings.restore(preferences,1920).selection);
+            same(new RemoteVideoSettings.Values(0,30,2),
+                    RemoteVideoSettings.restore(preferences,1280).selection);
+            for(int preference:new int[]{0,1,2}){
+                preferences.edit().putInt("videoPreference",preference).commit();
+                same(new RemoteVideoSettings.Values(1,30,preference),
+                        RemoteVideoSettings.restore(preferences,1920).selection);
+                assertEquals(preference,preferences.getInt("videoPreference",-1));
+            }
+            RemoteVideoSettings.Values high=new RemoteVideoSettings.Values(2,60,1);
+            RemoteVideoSettings.saveManualSelection(preferences,0,high);
+            same(new RemoteVideoSettings.Values(2,30,2),RemoteVideoSettings.restore(preferences,1280).selection);
+            RemoteVideoSettings.saveManualSelection(preferences,1,high);
+            RemoteVideoSettings.saveManualSelection(preferences,2,high);
+            same(high,RemoteVideoSettings.restore(preferences,1280).selection);
+        } finally {
+            preferences.edit().clear().commit();
+        }
+    }
 
     @Test public void acknowledgementCommitsAndRejectionRollsBack(){
         RemoteVideoSettings state=new RemoteVideoSettings(1);state.setSupported(true);long id=state.begin(first);assertTrue(state.pending);same(new RemoteVideoSettings.Values(1,30,1),state.applied);

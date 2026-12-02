@@ -86,7 +86,7 @@ struct RTCState {
   std::string signal_host;
   int signal_port = 0;
   MiniRtcVideoDegradationPreference video_adaptation_policy =
-      MiniRtcVideoDegradationPreference::MaintainResolution;
+      MiniRtcVideoDegradationPreference::Balanced;
   bool identity_ready = false;
   std::deque<PresenceRequest> presence_requests;
   bool identity_recovery_attempted = false;
@@ -506,8 +506,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   params.turn_mode = MiniRtcTurnMode::MiniRtcTurnAutoUdpTcp;
   params.enable_srtp = true;
   params.video_content_type = MiniRtcVideoContentType::ScreenContent;
-  params.video_quality = MiniRtcVideoQuality::MiniRtcVideoQualityHigh;
-  params.video_frame_rate = 60;
+  params.video_quality = MiniRtcVideoQuality::MiniRtcVideoQualityMedium;
+  params.video_frame_rate = 30;
   params.video_degradation_preference = state.video_adaptation_policy;
   params.on_receive_video_buffer = nullptr;
   params.on_receive_audio_buffer = OnAudioBuffer;

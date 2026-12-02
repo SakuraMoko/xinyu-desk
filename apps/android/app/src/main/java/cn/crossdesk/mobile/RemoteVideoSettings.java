@@ -1,9 +1,46 @@
 package cn.crossdesk.mobile;
 
+import android.content.SharedPreferences;
 import org.json.JSONObject;
 
 /** Same request/acknowledgement and rollback rules as the iOS controller. */
 final class RemoteVideoSettings {
+    static final int DEFAULT_PREFERENCE = 2;
+    private static final String PREFERENCE_KEY = "videoPreference";
+    private static final String QUALITY_KEY = "videoQuality";
+    private static final String FRAME_RATE_KEY = "videoFrameRate";
+
+    static RemoteVideoSettings restore(SharedPreferences preferences, int displayLongEdge) {
+        RemoteVideoSettings state = new RemoteVideoSettings(loadPreference(preferences), displayLongEdge);
+        int quality = preferences.getInt(QUALITY_KEY, state.selection.quality);
+        int frameRate = preferences.getInt(FRAME_RATE_KEY, state.selection.frameRate);
+        if (quality < 0 || quality > 2) quality = state.selection.quality;
+        if (frameRate != 30 && frameRate != 60) frameRate = state.selection.frameRate;
+        state.applied = state.selection = new Values(quality, frameRate, state.selection.preference);
+        return state;
+    }
+
+    static int loadPreference(SharedPreferences preferences) {
+        return validPreference(preferences.getInt(PREFERENCE_KEY, DEFAULT_PREFERENCE));
+    }
+
+    static void savePreference(SharedPreferences preferences, int preference) {
+        preferences.edit().putInt(PREFERENCE_KEY, validPreference(preference)).apply();
+    }
+
+    static void saveManualSelection(SharedPreferences preferences, int field, Values selected) {
+        if (!selected.valid()) return;
+        switch (field) {
+            case 0: preferences.edit().putInt(QUALITY_KEY, selected.quality).apply(); break;
+            case 1: preferences.edit().putInt(FRAME_RATE_KEY, selected.frameRate).apply(); break;
+            case 2: savePreference(preferences, selected.preference); break;
+            default: break;
+        }
+    }
+
+    private static int validPreference(int preference) {
+        return preference >= 0 && preference <= 2 ? preference : DEFAULT_PREFERENCE;
+    }
     static String[] preferences(){return new String[]{L10n.tr("帧率优先"),L10n.tr("画质优先"),L10n.tr("平衡")};}
     static String[] details(){return new String[]{
         L10n.tr("优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。"),
@@ -27,7 +64,7 @@ final class RemoteVideoSettings {
         // maximum resolution vary, and AV1 may still need software fallback.
         // Small screens need no more than 720p; larger screens start at 1080p.
         // All quality/frame-rate choices remain available for manual adjustment.
-        selection=applied=new Values(displayLongEdge>0&&displayLongEdge<=1280?0:1,30,preference>=0&&preference<=2?preference:1);
+        selection=applied=new Values(displayLongEdge>0&&displayLongEdge<=1280?0:1,30,validPreference(preference));
     }
     void setSupported(boolean value){supported=value;if(!value){selection=applied;pending=false;failed=false;}}
     long begin(Values value){

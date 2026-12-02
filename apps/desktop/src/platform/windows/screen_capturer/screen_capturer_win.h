@@ -96,6 +96,8 @@ class ScreenCapturerWin : public ScreenCapturer {
   std::atomic<bool> invalid_stream_id_logged_{false};
   std::atomic<bool> native_output_logged_{false};
   std::atomic<bool> native_output_error_logged_{false};
+  std::atomic<bool> video_scale_logged_{false};
+  std::atomic<bool> video_scale_error_logged_{false};
   std::atomic<bool> running_{false};
   std::atomic<ULONGLONG> last_capture_progress_tick_{0};
   std::atomic<bool> backend_frame_received_{false}, backend_reset_pending_{false};

@@ -430,7 +430,7 @@ jobs:
     needs: prepare-version
     runs-on: windows-2022
     env:
-      USE_CUDA: ${{ github.repository == 'kunkundi/crossdesk' && 'true' || 'false' }}
+      USE_CUDA: 'true'
       VERSION_NUM: ${{ needs.prepare-version.outputs.version }}
       XMAKE_GLOBALDIR: D:\xmake_global
     steps:
@@ -461,23 +461,14 @@ jobs:
           xmake create cuda
           Push-Location cuda
           xmake g --theme=plain
-          $cudaPath = ""
-          $packagesPath = "D:\xmake_global\.xmake\packages"
-
-          if (Test-Path $packagesPath) {
-              Write-Host "Packages directory exists: $packagesPath"
-              try {
-                  $info = xmake require --info "cuda 12.6.3" 2>$null
-                  if ($null -ne $info -and $info -ne "") {
-                      $cudaPath = (($info | Select-String installdir).ToString() -replace '.*installdir:\s*','').Trim()
-                  }
-              } catch {}
-          } else {
-              Write-Host "Packages directory not found: $packagesPath"
-              Write-Host "Installing CUDA package..."
-              xmake require -vy "cuda 12.6.3"
-              $info = xmake require --info "cuda 12.6.3"
-              $cudaPath = (($info | Select-String installdir).ToString() -replace '.*installdir:\s*','').Trim()
+          xmake require -vy "cuda 12.6.3"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to resolve CUDA SDK 12.6.3" }
+          $info = xmake require --info "cuda 12.6.3"
+          $installDir = $info | Select-String 'installdir:\s*(.+)' | Select-Object -First 1
+          if (-not $installDir) { throw "Xmake did not report a CUDA SDK installation directory" }
+          $cudaPath = $installDir.Matches[0].Groups[1].Value.Trim()
+          if (-not (Test-Path -LiteralPath (Join-Path $cudaPath 'include/cuda.h'))) {
+              throw "CUDA SDK headers not found under $cudaPath"
           }
 
           echo "CUDA_PATH=$cudaPath" >> $env:GITHUB_ENV
@@ -493,6 +484,24 @@ jobs:
         run: |
           xmake f --CROSSDESK_VERSION=${{ env.VERSION_NUM }} --USE_CUDA=${{ env.USE_CUDA }} -y
           xmake b -vy crossdesk
+
+      - name: Verify Windows capture geometry and optional NVIDIA dependencies
+        run: |
+          xmake b windows_capture_video_size_test
+          if ($LASTEXITCODE -ne 0) { throw "Failed to build capture geometry test" }
+          xmake run windows_capture_video_size_test
+          if ($LASTEXITCODE -ne 0) { throw "Capture geometry test failed" }
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" |
+              Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $dumpbin) { throw "MSVC dumpbin was not found" }
+          $dependencies = & $dumpbin.FullName /dependents build/windows/x64/release/XinyuDesk.exe
+          if ($LASTEXITCODE -ne 0) { throw "Failed to inspect Windows executable dependencies" }
+          if ($dependencies -match '^\s*(?:nvcuda|nvencodeapi64|nvcuvid|cudart64_[^.]*)\.dll\s*$') {
+              throw "XinyuDesk.exe has a static NVIDIA runtime dependency"
+          }
 
       - name: Package
         shell: pwsh

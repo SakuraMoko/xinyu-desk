@@ -2,9 +2,9 @@ import Foundation
 
 // Values match crossdesk::VideoSettings on the reliable control stream.
 struct RemoteVideoSettings: Equatable {
-    var quality = 2
-    var frameRate = 60
-    var preference = 1
+    var quality = 1
+    var frameRate = 30
+    var preference = 2
 
     var isValid: Bool {
         (0...2).contains(quality) && [30, 60].contains(frameRate) &&
@@ -13,6 +13,8 @@ struct RemoteVideoSettings: Equatable {
 }
 
 struct RemoteVideoSettingsState {
+    private static let qualityKey = "crossdesk.mobile.video-quality"
+    private static let frameRateKey = "crossdesk.mobile.video-frame-rate"
     private(set) var supported = false
     private(set) var selection: RemoteVideoSettings
     private(set) var applied: RemoteVideoSettings
@@ -21,10 +23,27 @@ struct RemoteVideoSettingsState {
     private(set) var failed = false
     private var appliedRequestID: UInt32 = 0
 
-    init(preference: Int = 1) {
-        let settings = RemoteVideoSettings(preference: preference)
+    init(preference: Int = 2, defaults: UserDefaults = .standard) {
+        var settings = RemoteVideoSettings(preference: preference)
+        if let quality = defaults.object(forKey: Self.qualityKey) as? Int,
+           (0...2).contains(quality) {
+            settings.quality = quality
+        }
+        if let rate = defaults.object(forKey: Self.frameRateKey) as? Int, [30, 60].contains(rate) {
+            settings.frameRate = rate
+        }
         selection = settings
         applied = settings
+    }
+
+    static func saveManualSelection(quality: Int?, frameRate: Int?,
+                                    defaults: UserDefaults = .standard) {
+        if let quality, (0...2).contains(quality) {
+            defaults.set(quality, forKey: qualityKey)
+        }
+        if let frameRate, [30, 60].contains(frameRate) {
+            defaults.set(frameRate, forKey: frameRateKey)
+        }
     }
 
     mutating func setSupported(_ value: Bool) {

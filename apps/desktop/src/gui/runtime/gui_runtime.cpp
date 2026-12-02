@@ -1,4 +1,5 @@
 #include "runtime/gui_runtime.h"
+#include "runtime/video_encoding_defaults.h"
 
 #include <SDL3/SDL_timer.h>
 
@@ -333,8 +334,7 @@ int GuiRuntime::CreateConnectionPeer() {
   // from the authorized controller and apply to its connection on this host.
   params_.video_quality = MiniRtcVideoQuality::MiniRtcVideoQualityHigh;
   params_.video_frame_rate = 60;
-  params_.video_degradation_preference =
-      MiniRtcVideoDegradationPreference::MaintainResolution;
+  params_.video_degradation_preference = kDefaultVideoDegradationPreference;
   params_.on_receive_video_buffer = nullptr;
   params_.on_receive_audio_buffer = PeerEventHandler::OnReceiveAudioBuffer;
   params_.on_receive_data_buffer = PeerEventHandler::OnReceiveDataBuffer;

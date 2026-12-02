@@ -2,6 +2,7 @@
 
 #include "rd_log.h"
 #include "runtime/gui_runtime.h"
+#include "runtime/video_encoding_defaults.h"
 #if defined(__linux__) && !defined(__OHOS__)
 #include "platform/linux/headless/headless_console.h"
 #endif
@@ -53,8 +54,7 @@ void GuiRuntime::InitializeLan() {
     params.video_content_type = MiniRtcVideoContentType::ScreenContent;
     params.video_quality = MiniRtcVideoQuality::MiniRtcVideoQualityHigh;
     params.video_frame_rate = 60;
-    params.video_degradation_preference =
-        MiniRtcVideoDegradationPreference::MaintainResolution;
+    params.video_degradation_preference = kDefaultVideoDegradationPreference;
     params.on_receive_video_frame = PeerEventHandler::OnReceiveVideoBuffer;
     params.on_receive_audio_buffer = PeerEventHandler::OnReceiveAudioBuffer;
     params.on_receive_data_buffer = PeerEventHandler::OnReceiveDataBuffer;

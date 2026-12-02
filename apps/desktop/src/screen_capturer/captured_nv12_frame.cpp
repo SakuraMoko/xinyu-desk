@@ -26,7 +26,7 @@ bool GetNv12Size(uint32_t width, uint32_t height, size_t* size) {
   if (pixels > std::numeric_limits<size_t>::max() / 3U * 2U) {
     return false;
   }
-  *size = pixels * 3U / 2U;
+  *size = pixels + pixels / 2U;
   return true;
 }
 
@@ -50,7 +50,15 @@ CapturedNv12Frame* CapturedNv12FramePool::CopyFrom(const uint8_t* data,
       size < required_size) {
     return nullptr;
   }
+  auto* frame = Allocate(width, height);
+  if (frame) std::memcpy(frame->WritableData(), data, required_size);
+  return frame;
+}
 
+CapturedNv12Frame* CapturedNv12FramePool::Allocate(uint32_t width,
+                                                  uint32_t height) {
+  size_t required_size = 0;
+  if (!GetNv12Size(width, height, &required_size)) return nullptr;
   std::vector<uint8_t> storage;
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -78,7 +86,6 @@ CapturedNv12Frame* CapturedNv12FramePool::CopyFrom(const uint8_t* data,
 
   try {
     storage.resize(required_size);
-    std::memcpy(storage.data(), data, required_size);
     return new CapturedNv12Frame(shared_from_this(), std::move(storage), width,
                                  height);
   } catch (...) {

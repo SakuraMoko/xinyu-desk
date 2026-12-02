@@ -30,6 +30,7 @@ class CapturedNv12FramePool final
   static std::shared_ptr<CapturedNv12FramePool> Create(
       size_t max_cached_buffers = 4);
 
+  CapturedNv12Frame* Allocate(uint32_t width, uint32_t height);
   CapturedNv12Frame* CopyFrom(const uint8_t* data, size_t size,
                               uint32_t width, uint32_t height);
 
@@ -47,6 +48,8 @@ class CapturedNv12FramePool final
 class CapturedNv12Frame final {
  public:
   const MiniRtcNativeVideoFrame* Descriptor() const { return &descriptor_; }
+  // Fill the frame before exposing its descriptor to consumers.
+  uint8_t* WritableData() { return storage_.data(); }
   size_t Size() const { return storage_.size(); }
 
   void AddRef();

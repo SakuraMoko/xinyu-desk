@@ -81,7 +81,7 @@ enum VideoAdaptationPolicy: String, CaseIterable, Identifiable {
     static var saved: VideoAdaptationPolicy {
         guard let rawValue = UserDefaults.standard.string(forKey: defaultsKey),
               let policy = VideoAdaptationPolicy(rawValue: rawValue) else {
-            return .qualityPriority
+            return .balanced
         }
         return policy
     }
@@ -1027,6 +1027,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         if let frameRate { settings.frameRate = frameRate }
         if let preference { settings.preference = preference }
         guard let requestID = videoSettings.begin(settings) else { return }
+        RemoteVideoSettingsState.saveManualSelection(quality: quality, frameRate: frameRate)
+        if let preference,
+           let policy = VideoAdaptationPolicy.allCases.first(where: { $0.bridgeValue.rawValue == preference }) {
+            videoAdaptationPolicy = policy
+        }
         videoSettingsTimeoutTask?.cancel()
         bridge.sendVideoSettings(quality: settings.quality,
                                  frameRate: settings.frameRate,

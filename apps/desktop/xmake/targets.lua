@@ -226,6 +226,19 @@ function setup_targets()
         add_files("apps/desktop/tests/windows_mouse_controller_safety_test.cpp")
 
     if is_os("windows") then
+        target("windows_capture_video_size_test")
+            set_kind("binary")
+            set_default(false)
+            add_packages("libyuv")
+            add_includedirs("apps/desktop/src/common", "apps/desktop/src/gui",
+                "apps/desktop/src/screen_capturer",
+                "apps/desktop/src/platform/windows/screen_capturer",
+                "deps/submodules/minirtc/src/api")
+            add_files("apps/desktop/tests/windows_capture_video_size_test.cpp",
+                "apps/desktop/src/common/nv12_scaler.cpp",
+                "apps/desktop/src/screen_capturer/captured_nv12_frame.cpp",
+                "apps/desktop/src/platform/windows/screen_capturer/windows_capture_video_scale.cpp")
+
         target("windows_keyboard_capturer_test")
             set_kind("binary")
             set_default(false)
@@ -393,6 +406,7 @@ function setup_targets()
             add_files("apps/desktop/src/platform/windows/screen_capturer/screen_capturer_dxgi.cpp",
                 "apps/desktop/src/platform/windows/screen_capturer/screen_capturer_gdi.cpp",
                 "apps/desktop/src/platform/windows/screen_capturer/screen_capturer_win.cpp",
+                "apps/desktop/src/platform/windows/screen_capturer/windows_capture_video_scale.cpp",
                 "apps/desktop/src/platform/windows/screen_capturer/screen_capturer_factory.cpp")
             add_files("apps/desktop/src/platform/windows/virtual_display/usbmmidd_virtual_display.cpp",
                 "apps/desktop/src/platform/windows/virtual_display/virtual_display_provisioner.cpp")
