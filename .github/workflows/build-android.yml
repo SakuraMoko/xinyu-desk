@@ -1,4 +1,5 @@
 name: Build Android
+run-name: 鑫钰desk · Android · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:

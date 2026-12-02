@@ -50,7 +50,7 @@ def draw_icon():
 
     # A broken hexagonal frame surrounds three rising solid bars.
     frame = [(640, 286), (512, 216), (258, 355), (258, 669),
-             (512, 808), (766, 669), (766, 462)]
+             (512, 808), (766, 669), (766, 578)]
     draw.line(scaled(frame), fill="white", width=58 * scale, joint="curve")
     radius = 29
     for x, y in (frame[0], frame[-1]):
