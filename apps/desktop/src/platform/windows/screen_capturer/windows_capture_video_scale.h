@@ -1,6 +1,8 @@
 #ifndef CROSSDESK_WINDOWS_CAPTURE_VIDEO_SCALE_H_
 #define CROSSDESK_WINDOWS_CAPTURE_VIDEO_SCALE_H_
 
+#include <cstdint>
+
 #include "captured_nv12_frame.h"
 #include "windows_capture_video_size.h"
 

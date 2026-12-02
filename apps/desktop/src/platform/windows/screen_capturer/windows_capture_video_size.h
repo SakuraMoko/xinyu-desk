@@ -14,8 +14,8 @@ struct CaptureVideoSize {
 // Apply the limit only to video. Display geometry remains native for input,
 // cursor placement and display-mode negotiation.
 inline CaptureVideoSize WindowsCaptureVideoSize(int width, int height) {
-  constexpr int kMaxAxis = 4096;
-  constexpr int kAlignment = 16;
+  static constexpr int kMaxAxis = 4096;
+  static constexpr int kAlignment = 16;
   if (width <= 0 || height <= 0) return {0, 0};
   const int longest = (std::max)(width, height);
   if (longest <= kMaxAxis) return {width, height};

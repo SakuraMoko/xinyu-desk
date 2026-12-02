@@ -88,3 +88,11 @@
 - 用户提供的云监控在 15:22 见 1.116 Mbps 短尖峰。RTX 3080 本机探针复现 5120×2160 和 4352×1836 被 NVIDIA WMF 拒绝。Windows 采集帧进编码器前将最长边约束为 4096，5K 现场转为 4096×1728，30/60 fps 均通过同机 H.264 MFT 的输入输出类型协商。对全帧 NV12 做等比缩放并保留原生显示边界，鼠标和光标协议仍使用归一化位置。
 - Windows 默认使用平衡适配。Android / iOS 首次默认平衡、30 fps，保留旧设置及浮球手动选择的持久化。Windows CI 恢复 CUDA NVENC，驱动缺失可走 WMF/OpenH264。CI 新增采集回归及静态 NVIDIA DLL 依赖检查，固定 MiniRTC 提交无改动。
 - 本地 Zig C++17 采集与坐标测试、RTX 3080 WMF 协商、Java 17 单测、Windows 隔离 4/4、actionlint、Swift/Lua 语法检查均通过。再次发版须用实际包检查 5K 首帧及静态转动态、无 NVIDIA 启动、Android/iOS 首次及重连选择，并记录 P2P 与 UDP 中继的帧率、延迟和实际收码率。完整报告在 `E:\Temp\crossdesk\fix-client-perf-report.md`。
+
+## 2026-12-02 · r3 Windows 发布构建在 MSVC C++17 下失败
+
+- Run `46840833565` 构建 `5773ba52b309c67f2f45e4cbda47cd714b8b3386` 时，CUDA 准备成功。MSVC 14.44.35207 在编译 `windows_capture_video_scale.cpp` 时，对尺寸头文件中仅捕获 `longest` 的 lambda 引用局部 `constexpr` 报两处 C3493，随后在调用该 lambda 处报 C2064，构建在 48% 中止。脱敏定位依据为 `E:\Temp\crossdesk\ci-win-46840833565-failed.log` 中尺寸头文件第 25–29 行的编译诊断。
+- 上轮本机的 Zig C++17 测试接受该写法。Windows CI 把采集测试目标安排在客户端编译之后，编译器差异直到发布构建才暴露。下次改动进入 Windows 发布目标的公共头文件时，须用发布工具链和编译选项编译受影响目标，再进入打包验收。发布流程未生成可安装的 r3 包，安装共存、服务接管和真机验证仍待执行。
+- 两个尺寸常量改为局部 `static constexpr`，lambda 只需捕获动态计算的最长边。复查该提交的全部 14 个桌面 C++ 文件及 iOS 桥接文件的变更，补上缩放器和测试直接使用的标准头文件、显式化坐标与尺寸转换，并在缩放器把尺寸转换成无符号类型前校验正值。检查了窗口相关 `NOMINMAX` 定义、未使用局部量、带符号比较及尺寸到帧字节数的转换。缩放输出最长边为 4096，NV12 字节数可装入回调的 `int` 参数。
+- 本机复跑 `E:\Temp\crossdesk\verify-client-perf-native.ps1`，采集尺寸及 NV12、鼠标安全和服务鼠标 IPC 三项通过。`node --test scripts/verify_xinyu_windows_isolation.cjs` 4/4 通过。使用 Zig C++17 加 `-DNOMINMAX -Wall -Wextra -Wconversion -Wsign-conversion -Werror` 编译尺寸测试、缩放器和原生帧池三个编译单元均通过。仓库差异检查通过。
+- 待复验项为在构建所推送修复提交的 Windows CI 上，用 MSVC 14.44 和 `USE_CUDA=1` 完成客户端编译、`xmake b windows_capture_video_size_test`、`xmake run windows_capture_video_size_test` 及安装包生成。本机未找到 MSVC，真实工具链结果以该 CI 为准。实际发布包须确认提交、安装目录、启动进程、快捷方式、服务、独立数据目录与旧版共存，再用 Android/iOS 同服连接 Windows，检查 5K 首帧、静态转动态、鼠标边界和无人值守接管，并对照同一次会话两端日志。

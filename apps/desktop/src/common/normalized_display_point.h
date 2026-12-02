@@ -16,9 +16,11 @@ inline bool MapNormalizedDisplayPoint(const DisplayInfo& display, float x,
     return false;
   }
   *absolute_x = display.left +
-      static_cast<int>(std::clamp(x, 0.0f, 1.0f) * (display.width - 1));
+      static_cast<int>(std::clamp(x, 0.0f, 1.0f) *
+                       static_cast<float>(display.width - 1));
   *absolute_y = display.top +
-      static_cast<int>(std::clamp(y, 0.0f, 1.0f) * (display.height - 1));
+      static_cast<int>(std::clamp(y, 0.0f, 1.0f) *
+                       static_cast<float>(display.height - 1));
   return true;
 }
 

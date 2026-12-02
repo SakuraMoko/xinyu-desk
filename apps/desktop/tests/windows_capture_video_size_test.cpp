@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -77,7 +78,8 @@ int main() {
   const crossdesk::DisplayInfo display("left 5K display", -5120, 120, 0, 2280);
   int x = 0, y = 0;
   Require(crossdesk::MapNormalizedDisplayPoint(
-              display, 2048.0f / wide.width, 864.0f / wide.height, &x, &y) &&
+              display, 2048.0f / static_cast<float>(wide.width),
+              864.0f / static_cast<float>(wide.height), &x, &y) &&
               x == -2561 && y == 1199,
           "scaled video center maps to the source display");
   Require(crossdesk::MapNormalizedDisplayPoint(display, 0.0f, 0.0f, &x, &y) &&
