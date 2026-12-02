@@ -1,5 +1,5 @@
 #pragma code_page(65001)
 #define CROSSDESK_FILE_DESCRIPTION "鑫钰desk Service"
-#define CROSSDESK_ORIGINAL_FILENAME "crossdesk_service.exe"
+#define CROSSDESK_ORIGINAL_FILENAME "xinyudesk_service.exe"
 
 #include "version_info.rcinc"

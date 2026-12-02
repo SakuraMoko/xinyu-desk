@@ -5460,17 +5460,17 @@
       "pt-BR": "Configuração de servidor inválida",
       "ru": "Неверная конфигурация сервера."
     },
-    "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。": {
-      "zh-Hans": "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
-      "en": "Service installation failed. Make sure CrossDesk.exe, crossdesk_service.exe, and crossdesk_session_helper.exe are in the same portable folder, then approve the administrator prompt.",
-      "ru": "Не удалось установить службу. Убедитесь, что CrossDesk.exe, crossdesk_service.exe и crossdesk_session_helper.exe находятся в одной папке портативной версии, затем подтвердите запрос прав администратора.",
-      "zh-Hant": "服務安裝失敗。請確認 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位於同一便攜目錄中，並在系統彈窗中允許管理員許可權。",
-      "ja": "サービスのインストールに失敗しました。CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe が同じポータブル フォルダー内にあることを確認し、管理者プロンプトを承認します。",
-      "ko": "서비스 설치에 실패했습니다.CrossDesk.exe, crossdesk_service.exe 및 crossdesk_session_helper.exe가 동일한 휴대용 폴더에 있는지 확인한 다음 관리자 프롬프트를 승인하십시오.",
-      "de": "Die Installation des Dienstes ist fehlgeschlagen. Stellen Sie sicher, dass sich CrossDesk.exe, crossdesk_service.exe und crossdesk_session_helper.exe im selben tragbaren Ordner befinden, und genehmigen Sie dann die Administratoraufforderung.",
-      "fr": "L'installation du service a échoué. Assurez-vous que CrossDesk.exe, crossdesk_service.exe et crossdesk_session_helper.exe se trouvent dans le même dossier portable, puis approuvez l'invite de l'administrateur.",
-      "es": "Error en la instalación del servicio. Asegúrese de que CrossDesk.exe, crossdesk_service.exe y crossdesk_session_helper.exe estén en la misma carpeta portátil y luego apruebe el mensaje del administrador.",
-      "pt-BR": "Falha na instalação do serviço. Certifique-se de que CrossDesk.exe, crossdesk_service.exe e crossdesk_session_helper.exe estejam na mesma pasta portátil e aprove o prompt do administrador."
+    "服务安装失败。请确认 XinyuDesk.exe、xinyudesk_service.exe、xinyudesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。": {
+      "zh-Hans": "服务安装失败。请确认 XinyuDesk.exe、xinyudesk_service.exe、xinyudesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
+      "en": "Service installation failed. Make sure XinyuDesk.exe, xinyudesk_service.exe, and xinyudesk_session_helper.exe are in the same portable folder, then approve the administrator prompt.",
+      "ru": "Не удалось установить службу. Убедитесь, что XinyuDesk.exe, xinyudesk_service.exe и xinyudesk_session_helper.exe находятся в одной папке портативной версии, затем подтвердите запрос прав администратора.",
+      "zh-Hant": "服務安裝失敗。請確認 XinyuDesk.exe、xinyudesk_service.exe、xinyudesk_session_helper.exe 位於同一便攜目錄中，並在系統彈窗中允許管理員許可權。",
+      "ja": "サービスのインストールに失敗しました。XinyuDesk.exe、xinyudesk_service.exe、xinyudesk_session_helper.exe が同じポータブル フォルダー内にあることを確認し、管理者プロンプトを承認します。",
+      "ko": "서비스 설치에 실패했습니다.XinyuDesk.exe, xinyudesk_service.exe 및 xinyudesk_session_helper.exe가 동일한 휴대용 폴더에 있는지 확인한 다음 관리자 프롬프트를 승인하십시오.",
+      "de": "Die Installation des Dienstes ist fehlgeschlagen. Stellen Sie sicher, dass sich XinyuDesk.exe, xinyudesk_service.exe und xinyudesk_session_helper.exe im selben tragbaren Ordner befinden, und genehmigen Sie dann die Administratoraufforderung.",
+      "fr": "L'installation du service a échoué. Assurez-vous que XinyuDesk.exe, xinyudesk_service.exe et xinyudesk_session_helper.exe se trouvent dans le même dossier portable, puis approuvez l'invite de l'administrateur.",
+      "es": "Error en la instalación del servicio. Asegúrese de que XinyuDesk.exe, xinyudesk_service.exe y xinyudesk_session_helper.exe estén en la misma carpeta portátil y luego apruebe el mensaje del administrador.",
+      "pt-BR": "Falha na instalação do serviço. Certifique-se de que XinyuDesk.exe, xinyudesk_service.exe e xinyudesk_session_helper.exe estejam na mesma pasta portátil e aprove o prompt do administrador."
     },
     "服务已安装并启动": {
       "zh-Hans": "服务已安装并启动",
@@ -12006,7 +12006,7 @@
     "windows_service_prompt_suppressed_message": "已不再提醒。后续如需启用锁屏状态下被远程控制，可在设置中点击“安装”。",
     "installing_windows_service": "正在安装服务...",
     "windows_service_install_success": "服务已安装并启动",
-    "windows_service_install_failed": "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
+    "windows_service_install_failed": "服务安装失败。请确认 XinyuDesk.exe、xinyudesk_service.exe、xinyudesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
     "remote_unlock_requires_secure_desktop": "当前仍需要安全桌面专用采集/输入",
     "settings": "设置",
     "language": "语言",
@@ -12639,7 +12639,7 @@
       "服务器地址",
       "服务器已确认密码修改，正在重新连接。",
       "服务器未接受密码修改，原密码保持不变。详情见日志。",
-      "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
+      "服务安装失败。请确认 XinyuDesk.exe、xinyudesk_service.exe、xinyudesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。",
       "服务已安装并启动",
       "未分组",
       "未加密",

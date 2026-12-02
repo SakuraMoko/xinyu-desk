@@ -130,31 +130,6 @@ bool WaitUntil(DWORD timeout_ms, Predicate predicate) {
   }
 }
 
-// The uninstaller removes the driver only when CrossDesk installed it, so a
-// driver the user set up for other software is left alone. The helper runs as
-// SYSTEM and the in-process path is elevated, so HKLM is writable here; a
-// failure only costs a stale device node after uninstall.
-void MarkUsbmmiddDriverInstalledByCrossDesk() {
-  HKEY key = nullptr;
-  const LONG open = RegCreateKeyExW(HKEY_LOCAL_MACHINE, kUsbmmiddInstallMarkerKey,
-                                    0, nullptr, 0, KEY_SET_VALUE, nullptr, &key,
-                                    nullptr);
-  if (open != ERROR_SUCCESS) {
-    LOG_WARN("usbmmidd: failed to record the driver install marker, error={}",
-             open);
-    return;
-  }
-  const DWORD value = 1;
-  const LONG set = RegSetValueExW(key, kUsbmmiddInstallMarkerValue, 0, REG_DWORD,
-                                  reinterpret_cast<const BYTE*>(&value),
-                                  sizeof(value));
-  RegCloseKey(key);
-  if (set != ERROR_SUCCESS) {
-    LOG_WARN("usbmmidd: failed to record the driver install marker, error={}",
-             set);
-  }
-}
-
 bool DeviceHasUsbmmiddHardwareId(HDEVINFO device_info,
                                  SP_DEVINFO_DATA* device_data) {
   DWORD required = 0;
@@ -210,14 +185,14 @@ RememberedDisplayMode last_observed_mode;
 RememberedDisplayMode ReadRememberedMode(HKEY root) {
   RememberedDisplayMode saved;
   DWORD size = sizeof(saved);
-  if (RegGetValueW(root, kUsbmmiddInstallMarkerKey, kRememberedModeValue,
+  if (RegGetValueW(root, kUsbmmiddSettingsKey, kRememberedModeValue,
                    RRF_RT_REG_BINARY | RRF_SUBKEY_WOW6464KEY, nullptr, &saved,
                    &size) == ERROR_SUCCESS && size == sizeof(saved) &&
       ValidDisplayMode(saved.mode)) return saved;
   // Migrate the packed value written by earlier versions.
   DWORD packed = 0;
   size = sizeof(packed);
-  if (RegGetValueW(root, kUsbmmiddInstallMarkerKey, L"LastAttachedDisplayMode",
+  if (RegGetValueW(root, kUsbmmiddSettingsKey, L"LastAttachedDisplayMode",
                    RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, nullptr, &packed,
                    &size) == ERROR_SUCCESS) {
     VirtualDisplayMode mode{static_cast<int>(packed >> 16),
@@ -229,7 +204,7 @@ RememberedDisplayMode ReadRememberedMode(HKEY root) {
 
 void SaveRememberedMode(HKEY root, const RememberedDisplayMode& record) {
   HKEY key = nullptr;
-  if (RegCreateKeyExW(root, kUsbmmiddInstallMarkerKey, 0, nullptr, 0,
+  if (RegCreateKeyExW(root, kUsbmmiddSettingsKey, 0, nullptr, 0,
                       KEY_SET_VALUE | KEY_WOW64_64KEY, nullptr, &key,
                       nullptr) != ERROR_SUCCESS) return;
   RegSetValueExW(key, kRememberedModeValue, 0, REG_BINARY,
@@ -545,7 +520,6 @@ bool InstallUsbmmiddDriver(const UsbmmiddPackage& package, std::string* error) {
     SetError(error, "usbmmidd_driver_not_present_after_install");
     return false;
   }
-  MarkUsbmmiddDriverInstalledByCrossDesk();
   return true;
 }
 

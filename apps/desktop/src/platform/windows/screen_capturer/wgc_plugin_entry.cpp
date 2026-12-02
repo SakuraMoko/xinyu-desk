@@ -1,3 +1,4 @@
+#include "platform/desktop_identity.h"
 #include <mutex>
 
 #include "captured_cursor_state.h"
@@ -11,7 +12,7 @@ namespace {
 void InitializePluginLogger() {
   static std::once_flag once;
   std::call_once(once, []() {
-    crossdesk::PathManager path_manager("CrossDesk");
+    crossdesk::PathManager path_manager(crossdesk::kDesktopAppName);
     crossdesk::InitLogger(path_manager.GetLogPath().string(), "crossdesk-wgc");
   });
 }

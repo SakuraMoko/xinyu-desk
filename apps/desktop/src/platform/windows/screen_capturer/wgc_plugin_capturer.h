@@ -30,7 +30,7 @@ class WgcPluginCapturer final : public ScreenCapturer {
       return nullptr;
     }
     const auto plugin_path =
-        std::filesystem::path(module_path).parent_path() / L"wgc_plugin.dll";
+        std::filesystem::path(module_path).parent_path() / L"xinyudesk_wgc_plugin.dll";
 
     HMODULE module = LoadLibraryW(plugin_path.c_str());
     if (!module) {

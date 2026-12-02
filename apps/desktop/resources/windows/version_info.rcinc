@@ -13,7 +13,7 @@
 #endif
 
 #ifndef CROSSDESK_ORIGINAL_FILENAME
-#define CROSSDESK_ORIGINAL_FILENAME "CrossDesk.exe"
+#define CROSSDESK_ORIGINAL_FILENAME "XinyuDesk.exe"
 #endif
 
 #ifndef CROSSDESK_FILE_TYPE

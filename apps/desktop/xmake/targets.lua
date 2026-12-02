@@ -365,6 +365,7 @@ function setup_targets()
     if is_os("windows") then
         target("crossdesk_privacy_window")
             set_kind("shared")
+            set_basename("xinyudesk_privacy_window")
             set_runtimes("MT")
             add_files("apps/desktop/src/platform/windows/privacy/band_module/main.cpp")
             add_files("apps/desktop/src/platform/windows/privacy/band_module/privacy_cover_renderer.cpp")
@@ -374,7 +375,10 @@ function setup_targets()
 
         target("crossdesk_privacy_cursor_helper")
             set_kind("binary")
+            set_basename("xinyudesk_privacy_cursor_helper")
             add_files("apps/desktop/src/platform/windows/privacy/cursor_helper/main.cpp")
+            add_files("apps/desktop/resources/windows/crossdesk_privacy_cursor_helper.rc",
+                {defines = windows_resource_defines})
     end
 
     target("screen_capturer")
@@ -623,6 +627,7 @@ function setup_targets()
             add_packages("nlohmann_json")
             add_files("apps/desktop/src/updater/main.cpp")
             if is_os("windows") then
+                set_basename("xinyudesk_updater")
                 add_files("apps/desktop/resources/windows/crossdesk_updater.rc",
                     {defines = windows_resource_defines})
             end
@@ -758,6 +763,7 @@ function setup_targets()
     if is_os("windows") then
         target("wgc_plugin")
             set_kind("shared")
+            set_basename("xinyudesk_wgc_plugin")
             add_packages("libyuv")
             add_deps("rd_log", "path_manager", "crossdesk_wire")
             add_defines("CROSSDESK_WGC_PLUGIN_BUILD=1")
@@ -776,6 +782,7 @@ function setup_targets()
 
         target("crossdesk_service")
             set_kind("binary")
+            set_basename("xinyudesk_service")
             add_packages("nlohmann_json")
             add_includedirs("libs/wire/include")
             add_deps("rd_log", "path_manager", "windows_unattended_config")
@@ -790,6 +797,7 @@ function setup_targets()
 
         target("crossdesk_session_helper")
             set_kind("binary")
+            set_basename("xinyudesk_session_helper")
               add_deps("crossdesk_privacy_cursor_helper", {inherit = false})
               add_deps("wgc_plugin", {inherit = false})
             add_packages("libyuv", "nlohmann_json")
@@ -817,6 +825,7 @@ function setup_targets()
         add_files("apps/desktop/src/app/*.cpp")
         add_includedirs("apps/desktop/src", "apps/desktop/src/app", {public = true})
         if is_os("windows") then
+            set_basename("XinyuDesk")
             add_files("apps/desktop/src/platform/windows/service/autostart_control.cpp",
                 "apps/desktop/src/platform/windows/service/autostart_state.cpp")
             add_files("apps/desktop/src/platform/windows/service/service_host.cpp",

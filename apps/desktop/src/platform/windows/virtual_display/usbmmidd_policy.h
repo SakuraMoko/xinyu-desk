@@ -21,11 +21,7 @@ namespace crossdesk {
 // is bundled from apps/desktop/resources/windows/usbmmidd_v2 by the installer
 // and the portable archive; a user may also drop it next to the executables.
 inline constexpr wchar_t kUsbmmiddHardwareId[] = L"usbmmidd";
-// Set when CrossDesk itself installed the driver. The NSIS uninstaller reads
-// it (64-bit registry view) and removes the driver only in that case.
-inline constexpr wchar_t kUsbmmiddInstallMarkerKey[] = L"SOFTWARE\\CrossDesk";
-inline constexpr wchar_t kUsbmmiddInstallMarkerValue[] =
-    L"UsbmmiddDriverInstalled";
+inline constexpr wchar_t kUsbmmiddSettingsKey[] = L"SOFTWARE\\XinyuDesk";
 inline constexpr wchar_t kUsbmmiddAdapterDescription[] =
     L"USB Mobile Monitor Virtual Display";
 #if defined(_WIN64)

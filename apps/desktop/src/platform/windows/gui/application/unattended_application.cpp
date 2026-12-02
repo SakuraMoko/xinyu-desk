@@ -1,4 +1,5 @@
 #include "application/gui_application.h"
+#include "platform/desktop_identity.h"
 
 #include <Windows.h>
 #include <SDL3/SDL.h>
@@ -20,7 +21,7 @@ int GuiApplication::RunUnattended(void* stop_event) {
   if (!ProcessIdToSessionId(GetCurrentProcessId(), &session) || session == 0)
     return 1;
 
-  path_manager_ = std::make_unique<PathManager>("CrossDesk");
+  path_manager_ = std::make_unique<PathManager>(kDesktopAppName);
   const auto root = UnattendedDataPath();
   std::string identity_error;
   shared_identity_ = SharedHostIdentity::AcquireHost(identity_error);

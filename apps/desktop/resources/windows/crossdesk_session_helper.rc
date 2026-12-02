@@ -11,6 +11,6 @@ IDI_ICON1 ICON "crossdesk.ico"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "crossdesk_session_helper.manifest"
 
 #define CROSSDESK_FILE_DESCRIPTION "鑫钰desk Session Helper"
-#define CROSSDESK_ORIGINAL_FILENAME "crossdesk_session_helper.exe"
+#define CROSSDESK_ORIGINAL_FILENAME "xinyudesk_session_helper.exe"
 
 #include "version_info.rcinc"

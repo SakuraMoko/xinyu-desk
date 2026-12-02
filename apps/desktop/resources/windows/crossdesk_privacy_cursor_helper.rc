@@ -1,0 +1,5 @@
+// Version resource for the Windows privacy cursor helper.
+#pragma code_page(65001)
+#define CROSSDESK_FILE_DESCRIPTION "鑫钰desk Privacy Cursor Helper"
+#define CROSSDESK_ORIGINAL_FILENAME "xinyudesk_privacy_cursor_helper.exe"
+#include "version_info.rcinc"

@@ -9,6 +9,6 @@ IDI_ICON1 ICON "crossdesk.ico"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "crossdesk_portable.manifest"
 
 #define CROSSDESK_FILE_DESCRIPTION "鑫钰desk Portable"
-#define CROSSDESK_ORIGINAL_FILENAME "CrossDesk.exe"
+#define CROSSDESK_ORIGINAL_FILENAME "XinyuDesk.exe"
 
 #include "version_info.rcinc"

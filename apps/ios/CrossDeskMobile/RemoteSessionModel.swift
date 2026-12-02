@@ -305,12 +305,11 @@ struct SignalServerConfiguration: Equatable {
     private static let customServerKey = "crossdesk.mobile.custom-signal-server"
 
     static func loadCustom() -> Self? {
-        guard UserDefaults.standard.object(forKey: customServerKey) != nil else { return preset }
-        guard let saved = UserDefaults.standard.dictionary(forKey: customServerKey),
-              (saved["enabled"] as? Bool) != false,
-              let host = (saved["host"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+        guard let saved = UserDefaults.standard.dictionary(forKey: customServerKey) else { return preset }
+        if (saved["enabled"] as? Bool) == false { return nil }
+        guard let host = (saved["host"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !host.isEmpty,
-              let port = saved["port"] as? Int, (1...65535).contains(port) else { return nil }
+              let port = saved["port"] as? Int, (1...65535).contains(port) else { return preset }
         return Self(host: host, signalPort: port)
     }
 

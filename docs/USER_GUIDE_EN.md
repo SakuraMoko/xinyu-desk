@@ -219,9 +219,9 @@ disable_receiver_padding_probing = true
 
 Both values are in bps and set the local native media sender's initial congestion-control estimate for P2P / direct IP and TURN relay paths, respectively. Desktop defaults are 2.5 Mbps and 1.5 Mbps; the accepted range is 300000–20000000. Missing or invalid values use the corresponding default, which is written to the file on startup. Network feedback continues to adjust bandwidth, and DeskHub bandwidth budgets still apply. To change the stream you watch remotely, edit the host that sends the video. Browser connections use separate bandwidth control and are unaffected.
 
-The file is in `~/.cache/CrossDesk/` on macOS / Linux (`CrossDesk/` under `XDG_CACHE_HOME` when set), and `%LOCALAPPDATA%\CrossDesk\cache\` for installed Windows Release builds. Windows Debug builds use `cache/` under the working directory; portable builds use `data/` beside the executable.
+The file is in `~/.cache/CrossDesk/` on macOS / Linux (`CrossDesk/` under `XDG_CACHE_HOME` when set), and `%LOCALAPPDATA%\XinyuDesk\cache\` for installed Windows Release builds. Windows Debug builds use `cache/XinyuDesk/` under the working directory. Portable builds use `data/` beside the executable.
 
-With a Windows background host configured, the INI string in `host_config` inside `%ProgramData%\CrossDeskUnattended\shared-identity.json` is authoritative. An administrator must stop both the GUI and background service before editing these entries there, then restart both. Editing only the user cache or `host/config.ini` is overwritten by the shared configuration on startup.
+With a Windows background host configured, the INI string in `host_config` inside `%ProgramData%\XinyuDesk\shared-identity.json` is authoritative. An administrator must stop both the GUI and background service before editing these entries there, then restart both. Editing only the user cache or `host/config.ini` is overwritten by the shared configuration on startup.
 
 The desktop default for `disable_receiver_padding_probing` is `true`, suppressing padding probes on connections that have not yet sent local video. Set it to `false` to restore receiver-side padding probes. After local video starts, normal probing and bandwidth recovery during static content remain available. Missing or invalid values use the default; existing explicit settings are preserved. It applies to native direct and relay connections, uses the configuration locations and restart procedure above, and is included in the Windows background host's shared configuration.
 
@@ -312,7 +312,7 @@ These are development builds. Follow the [HarmonyOS build guide](../apps/harmony
 
 ## Windows lock screens and sign-in
 
-**CrossDesk Service** (`CrossDeskService`) reports protected desktop states and forwards `Ctrl+Alt+Del`, keyboard, and mouse input on lock screens, sign-in screens, credential prompts, and secure desktops.
+**XinyuDesk Service** (`XinyuDeskService`) reports protected desktop states and forwards `Ctrl+Alt+Del`, keyboard, and mouse input on lock screens, sign-in screens, credential prompts, and secure desktops.
 
 The installer registers an on-demand service by default. CrossDesk tries to start it on launch. Unless unattended mode is enabled, the service exits when no local CrossDesk client is running. Portable builds offer service installation in the prompt or **Settings → Lock Screen Service**, with administrator privileges.
 
@@ -324,10 +324,10 @@ In installed Windows Release builds, **Auto Start** enables remote access before
 
 Launching a newly compiled client only tries to start the registered service. It does not change the service executable path or restart an older running service. If the computer keyboard works but the system IME fails in both Notepad and the lock screen, and the log contains `Secure desktop text injection failed: error=unknown_command`, update the service binaries and registration first.
 
-Open an **administrator PowerShell** in the complete new build directory containing `CrossDesk.exe`, `crossdesk_service.exe` and `crossdesk_session_helper.exe`, then run:
+Open an **administrator PowerShell** in the complete new build directory containing `XinyuDesk.exe`, `xinyudesk_service.exe` and `xinyudesk_session_helper.exe`, then run:
 
 ```powershell
-$crossdeskExe = (Resolve-Path .\CrossDesk.exe).Path;
+$crossdeskExe = (Resolve-Path .\XinyuDesk.exe).Path;
 foreach ($serviceAction in '--service-stop', '--service-install', '--service-start') {
     $serviceProcess = Start-Process -FilePath $crossdeskExe -ArgumentList $serviceAction -Wait -PassThru;
     if ($serviceProcess.ExitCode -ne 0) {
@@ -343,22 +343,22 @@ Remote control may briefly disconnect while the service restarts. Reconnect and 
 Enable **Settings → Auto Start** and save to use the main window's device ID and password before and after sign-in. The same feature can be enabled from an **administrator PowerShell** in the complete installation directory. Close the ordinary client before first enabling it through the CLI, or use the running client's settings switch:
 
 ```powershell
-.\CrossDesk.exe --unattended-enable
+.\XinyuDesk.exe --unattended-enable
 # Show the shared device ID, password, online state, and current hosting mode
-.\CrossDesk.exe --unattended-status
+.\XinyuDesk.exe --unattended-status
 ```
 
 Connect using the existing `device_id` and `password`. Password changes, device identity keys, and trusted-device records are shared between hosting modes. Re-enabling reuses this identity instead of creating a new ID. Self-hosted server root certificates must be trusted in the Local Computer certificate store.
 
 Once enabled, the service starts with Windows without automatic sign-in or saved Windows login passwords. Closing the CrossDesk interface leaves remote viewing and input available. Signing out, switching users, restarting the service, or losing the network can interrupt the connection.
 
-Before sign-in, video, input, monitor switching, and secure-desktop controls are available. Audio, files, clipboard, and privacy screen require the user to sign in and run the CrossDesk interface. Shared identity is in `%ProgramData%\CrossDeskUnattended`, accessible to administrators and SYSTEM; logs are in its `logs` subdirectory.
+Before sign-in, video, input, monitor switching, and secure-desktop controls are available. Audio, files, clipboard, and privacy screen require the user to sign in and run the CrossDesk interface. Shared identity is in `%ProgramData%\XinyuDesk`, accessible to administrators and SYSTEM; logs are in its `logs` subdirectory.
 
 Without a physical monitor, the unattended host attempts to prepare a virtual display before accepting connections, preferring a previously recorded resolution and using 1920 × 1080 when no valid record exists. These temporary modes do not overwrite persistent Windows display configuration. Once a physical display is stable, the temporary virtual display is released while preserving the remote stream index.
 
 ```powershell
 # Stop the unattended host and restore on-demand service startup
-.\CrossDesk.exe --unattended-disable
+.\XinyuDesk.exe --unattended-disable
 ```
 
 Turning off **Auto Start** disables unattended mode; CLI enable/disable operations are also reflected in the switch. Disabling or uninstalling the service disarms unattended startup but retains the protected machine profile. To erase its credentials, stop the service and delete that directory as an administrator.
@@ -366,16 +366,16 @@ Turning off **Auto Start** disables unattended mode; CLI enable/disable operatio
 <details>
 <summary>Manual deployment and service commands</summary>
 
-Keep the complete installation directory. For manual deployment, place `CrossDesk.exe`, `crossdesk_service.exe`, `crossdesk_session_helper.exe`, and all `.dll` files from the same build together. Open an administrator PowerShell in that directory and run the commands you need:
+Keep the complete installation directory. For manual deployment, place `XinyuDesk.exe`, `xinyudesk_service.exe`, `xinyudesk_session_helper.exe`, and all `.dll` files from the same build together. Open an administrator PowerShell in that directory and run the commands you need:
 
 ```powershell
-.\CrossDesk.exe --service-install
-.\CrossDesk.exe --service-start
-.\CrossDesk.exe --service-status
-.\CrossDesk.exe --service-ping
+.\XinyuDesk.exe --service-install
+.\XinyuDesk.exe --service-start
+.\XinyuDesk.exe --service-status
+.\XinyuDesk.exe --service-ping
 # Stop or uninstall the service
-.\CrossDesk.exe --service-stop
-.\CrossDesk.exe --service-uninstall
+.\XinyuDesk.exe --service-stop
+.\XinyuDesk.exe --service-uninstall
 ```
 
 </details>

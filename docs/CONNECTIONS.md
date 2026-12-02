@@ -75,14 +75,14 @@ IP 直连不会根据以往连接记录验证被控电脑的证书身份。保�
 | 环境 | 缓存目录 | 配置目录 |
 | --- | --- | --- |
 | macOS / Linux | `~/.cache/CrossDesk/` | `~/.config/CrossDesk/` |
-| Windows 安装版 | `%LOCALAPPDATA%\CrossDesk\cache\` | `%APPDATA%\CrossDesk\` |
+| Windows 安装版 | `%LOCALAPPDATA%\XinyuDesk\cache\` | `%APPDATA%\XinyuDesk\` |
 | Windows 便携版 | 可执行文件旁的 `data/` | 同一 `data/` 目录 |
 
 macOS / Linux 设置了 `XDG_CACHE_HOME` 或 `XDG_CONFIG_HOME` 时，分别使用对应目录下的 `CrossDesk/`。Windows Debug 构建使用工作目录下的 `cache/` 缓存。
 
 备份或恢复前先退出 CrossDesk，并保留原目录结构和访问权限。身份备份包含可用于登录的密钥，应妥善保管，不要作为诊断附件发送，也不要让两台电脑同时使用复制的身份。
 
-Windows 无人值守模式使用 `%ProgramData%\CrossDeskUnattended` 中的受保护共享资料；需由管理员停止客户端和服务后备份，不能仅复制普通用户缓存。服务管理见 [Windows 无人值守](USER_GUIDE.md#windows-service)。
+Windows 无人值守模式使用 `%ProgramData%\XinyuDesk` 中的受保护共享资料；需由管理员停止客户端和服务后备份，不能仅复制普通用户缓存。服务管理见 [Windows 无人值守](USER_GUIDE.md#windows-service)。
 
 只保留密码无法恢复已绑定的 ID；只保留密钥也不能找回已分配的 ID。丢失后应恢复完整备份，或重新登记身份，再让其他设备重新配对。身份文件损坏时不要直接覆盖仍可恢复的备份。
 

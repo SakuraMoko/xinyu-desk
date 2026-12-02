@@ -37,7 +37,7 @@ gh workflow run build-ios.yml -R SakuraMoko/xinyu-desk --ref xinyu-main
 
 ## 配置、更新与换图
 
-新配置使用 `desk.dianchuang.club:443`。在设置里输入其他服务器，或关闭自托管以切回公共信令。Windows 沿用已有配置目录、服务及安装身份，因此安装版与官方版共用该身份。Android 与 iOS 使用独立应用标识 `club.dianchuang.xinyudesk`。
+新配置使用 `desk.dianchuang.club:443`。在设置里输入其他服务器，或关闭自托管以切回公共信令。Windows 安装版使用 `XinyuDesk.exe`、`XinyuDeskService` 和独立的 `XinyuDesk` 安装与数据目录。旧版共用的 CrossDesk 数据不会导入，首次连接时需要在当前服务器重新领取设备 ID。便携版在各自解压目录下维护 `data` 和 `logs`，与其他版本使用不同解压目录。Android 与 iOS 使用独立应用标识 `club.dianchuang.xinyudesk`。
 
 应用内关闭自动更新。手动入口指向 [鑫钰desk Releases](https://github.com/SakuraMoko/xinyu-desk/releases)。配置自有版本源时，先在该仓库发布并签名产物，再接入自有版本清单、Windows 验签公钥及移动端签名或商店记录。合并上游时复核 Windows `version_checker.cpp` 和安装器、Android `RemoteVersionCheck.java`、iOS `RemoteSessionModel.swift` 和 `Info.plist` 中的更新接线。
 

@@ -6,6 +6,8 @@
 #endif
 #endif
 
+#include "platform/desktop_identity.h"
+
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -78,7 +80,7 @@ void EnsureConsoleForCli() {
 void PrintServiceCliUsage() {
   std::cout
       << "CrossDesk service management commands\n"
-      << "  --service-install    Install the sibling crossdesk_service.exe\n"
+      << "  --service-install    Install the sibling xinyudesk_service.exe\n"
       << "  --service-repair     Update the service path and restart it\n"
       << "  --service-uninstall  Remove the installed Windows service\n"
       << "  --service-start      Start the Windows service\n"
@@ -97,7 +99,7 @@ void PrintServiceCliUsage() {
 }
 
 std::filesystem::path GetSiblingServiceExecutablePath() {
-  return crossdesk::platform::SiblingExecutablePath(L"crossdesk_service.exe");
+  return crossdesk::platform::SiblingExecutablePath(L"xinyudesk_service.exe");
 }
 
 bool IsServiceCliCommand(const char* arg) {
@@ -169,7 +171,7 @@ int HandleServiceCliCommand(const std::string& command) {
   if (command == "--service-install" || command == "--service-repair") {
     std::filesystem::path service_path = GetSiblingServiceExecutablePath();
     if (service_path.empty()) {
-      std::cerr << "Failed to locate crossdesk_service.exe" << std::endl;
+      std::cerr << "Failed to locate xinyudesk_service.exe" << std::endl;
       return 1;
     }
     if (!std::filesystem::exists(service_path)) {
@@ -238,9 +240,9 @@ static crossdesk::platform::InstanceResult AcquireInstance(
   std::string error;
   const auto result = guard.TryAcquire(role, error);
   if (result == crossdesk::platform::InstanceResult::kAlreadyRunning) {
-    std::cerr << "CrossDesk is already running for this user.\n";
+    std::cerr << crossdesk::kDesktopAppName << " is already running for this user.\n";
   } else if (result == crossdesk::platform::InstanceResult::kError) {
-    std::cerr << "CrossDesk cannot start: " << error << '\n';
+    std::cerr << crossdesk::kDesktopAppName << " cannot start: " << error << '\n';
   }
   return result;
 }
@@ -266,7 +268,7 @@ static int ExitForExistingInstance(
 
 static int RunApplication(int argc, char* argv[]) {
   // The instance guards are held before any configuration or logger is opened.
-  auto path_manager = std::make_unique<crossdesk::PathManager>("CrossDesk");
+  auto path_manager = std::make_unique<crossdesk::PathManager>(crossdesk::kDesktopAppName);
   crossdesk::InitLogger(path_manager->GetLogPath().string());
 
 #ifdef _WIN32
@@ -300,7 +302,7 @@ static int RunApplication(int argc, char* argv[]) {
     enable_daemon = config_center.IsEnableDaemon();
 #ifdef __linux__
     if (config_center.IsEnableAutostart() &&
-        !crossdesk::platform::MigrateLegacyAutostart("CrossDesk")) {
+        !crossdesk::platform::MigrateLegacyAutostart(crossdesk::kDesktopAppName)) {
       crossdesk::get_logger()->warn(
           "Could not migrate the legacy Linux autostart entry");
     }
@@ -372,7 +374,7 @@ int main(int argc, char* argv[]) {
   }
   auto& console = crossdesk::HeadlessConsole::Instance();
   if (argc == 2 && std::strcmp(argv[1], "--headless-help") == 0) {
-    crossdesk::PathManager paths("CrossDesk");
+    crossdesk::PathManager paths(crossdesk::kDesktopAppName);
     CSimpleIniA config;
     config.SetUnicode(true);
     config.LoadFile((paths.GetCachePath() / "config.ini").string().c_str());
@@ -390,8 +392,8 @@ int main(int argc, char* argv[]) {
         !crossdesk::PrepareUnattendedDirectory(false))
       return 1;
     const std::string name(argv[2]);
-    if (name.rfind("Global\\CrossDeskUnattendedStop-", 0) != 0) return 1;
     const std::wstring wide_name(name.begin(), name.end());
+    if (wide_name.rfind(crossdesk::kUnattendedStopEventPrefix, 0) != 0) return 1;
     HANDLE stop = OpenEventW(SYNCHRONIZE, FALSE, wide_name.c_str());
     if (!stop) return 1;
     const std::string lifetime_name(argv[3]);
@@ -412,13 +414,13 @@ int main(int argc, char* argv[]) {
   // Installer maintenance must not start the GUI or the process supervisor.
   if (argc == 2 && (std::strcmp(argv[1], "--autostart-migrate") == 0 ||
                     std::strcmp(argv[1], "--autostart-uninstall") == 0)) {
-    crossdesk::PathManager paths("CrossDesk");
+    crossdesk::PathManager paths(crossdesk::kDesktopAppName);
     crossdesk::InitLogger(paths.GetLogPath().string(),
-                          "crossdesk-autostart-cli");
+                          "xinyudesk-autostart-cli");
     const bool success =
         std::strcmp(argv[1], "--autostart-migrate") == 0
             ? crossdesk::CleanupLegacyServiceAutostart()
-            : crossdesk::platform::RemoveInstalledAutostart("CrossDesk");
+            : crossdesk::platform::RemoveInstalledAutostart(crossdesk::kDesktopAppName);
     return success ? 0 : 1;
   }
   if (argc == 2 &&
@@ -434,7 +436,7 @@ int main(int argc, char* argv[]) {
     if (!unattended_change &&
         AcquireInstance(cli_instance, crossdesk::platform::InstanceRole::kServiceCli) !=
             crossdesk::platform::InstanceResult::kAcquired) return 1;
-    crossdesk::PathManager paths("CrossDesk");
+    crossdesk::PathManager paths(crossdesk::kDesktopAppName);
     crossdesk::InitLogger(paths.GetLogPath().string(), "crossdesk-service-cli");
     return HandleServiceCliCommand(argv[1]);
   }
@@ -467,7 +469,7 @@ int main(int argc, char* argv[]) {
 #ifdef __linux__
   const int exit_code = crossdesk::RunWithLinuxDisplay(
       argc, argv, [&] { return RunApplication(argc, argv); }, [&] {
-        crossdesk::PathManager paths("CrossDesk");
+        crossdesk::PathManager paths(crossdesk::kDesktopAppName);
         if (console.Enable(paths.GetLogPath(), paths.GetCachePath() / "config.ini")) return true;
         std::cerr << "无法初始化日志或控制台，启动失败。\n";
         return false;

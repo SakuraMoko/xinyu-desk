@@ -1,4 +1,5 @@
 #include "application/gui_application.h"
+#include "platform/desktop_identity.h"
 
 #include <SDL3/SDL.h>
 #include <openssl/rand.h>
@@ -1240,7 +1241,7 @@ int GuiApplication::Run() {
   std::string activation_error;
   activation_receiver->Start(activation_error);
 #endif
-  path_manager_ = std::make_unique<PathManager>("CrossDesk");
+  path_manager_ = std::make_unique<PathManager>(kDesktopAppName);
   if (!path_manager_) {
     return -1;
   }

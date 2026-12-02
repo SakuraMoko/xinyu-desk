@@ -18,10 +18,12 @@
 
 namespace crossdesk {
 
-inline constexpr wchar_t kCrossDeskServiceName[] = L"CrossDeskService";
-inline constexpr wchar_t kCrossDeskServiceDisplayName[] = L"鑫钰desk Service";
+inline constexpr wchar_t kCrossDeskServiceName[] = L"XinyuDeskService";
+inline constexpr wchar_t kCrossDeskServiceDisplayName[] = L"XinyuDesk Service";
 inline constexpr wchar_t kCrossDeskServicePipeName[] =
-    L"\\\\.\\pipe\\CrossDeskService";
+    L"\\\\.\\pipe\\XinyuDeskService";
+inline constexpr wchar_t kUnattendedStopEventPrefix[] =
+    L"Global\\XinyuDeskUnattendedStop-";
 
 class CrossDeskServiceHost {
  public:

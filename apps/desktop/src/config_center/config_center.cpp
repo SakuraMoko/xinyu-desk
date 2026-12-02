@@ -1,4 +1,5 @@
 #include "config_center.h"
+#include "platform/desktop_identity.h"
 
 #include <algorithm>
 #include <charconv>
@@ -36,6 +37,29 @@ struct ConfigCenter::IniStorage : CSimpleIniA {
 };
 
 namespace {
+
+constexpr char kPresetSignalHost[] = "desk.dianchuang.club";
+constexpr int kPresetSignalPort = 443;
+
+struct SignalEndpoint {
+  std::string host;
+  int port;
+  bool uses_preset = false;
+};
+
+SignalEndpoint ReadSignalEndpoint(const CSimpleIniA& ini, const char* section,
+                                  bool self_hosted) {
+  const std::string host = ini.GetValue(section, "signal_server_host", "");
+  const long port = ini.GetLongValue(section, "signal_server_port", 0);
+  const bool valid_port = port >= 1 && port <= 65535;
+  MiniRtcSignalServerAddress address{};
+  if (self_hosted &&
+      (!valid_port || MiniRtcParseSignalServerAddress(
+                          host.data(), host.size(), &address) != 0)) {
+    return {kPresetSignalHost, kPresetSignalPort, true};
+  }
+  return {host, valid_port ? static_cast<int>(port) : 0};
+}
 
 bool IsValidTurnModeValue(long value) {
   return value >= static_cast<long>(ConfigCenter::TURN_MODE::DISABLED) &&
@@ -87,8 +111,8 @@ int ConfigCenter::Load() {
       return -1;
     }
     enable_self_hosted_ = true;
-    signal_server_host_ = "desk.dianchuang.club";
-    signal_server_port_ = 443;
+    signal_server_host_ = kPresetSignalHost;
+    signal_server_port_ = kPresetSignalPort;
     if (Save() < 0) {
       LOG_ERROR("Cannot save initial signal server settings");
     }
@@ -185,23 +209,13 @@ int ConfigCenter::Load() {
   }
   enable_self_hosted_ =
       ini_->GetBoolValue(section_, "enable_self_hosted", enable_self_hosted_);
-
-  const char* signal_server_host_value =
-      ini_->GetValue(section_, "signal_server_host", nullptr);
-  if (signal_server_host_value != nullptr &&
-      strlen(signal_server_host_value) > 0) {
-    signal_server_host_ = signal_server_host_value;
-  } else {
-    signal_server_host_ = "";
-  }
-  const char* signal_server_port_value =
-      ini_->GetValue(section_, "signal_server_port", nullptr);
-  if (signal_server_port_value != nullptr &&
-      strlen(signal_server_port_value) > 0) {
-    signal_server_port_ =
-        static_cast<int>(ini_->GetLongValue(section_, "signal_server_port", 0));
-  } else {
-    signal_server_port_ = 0;
+  const auto endpoint = ReadSignalEndpoint(*ini_, section_, enable_self_hosted_);
+  signal_server_host_ = endpoint.host;
+  signal_server_port_ = endpoint.port;
+  if (endpoint.uses_preset) {
+    ini_->SetValue(section_, "signal_server_host", signal_server_host_.c_str());
+    ini_->SetLongValue(section_, "signal_server_port", signal_server_port_);
+    persist_config_migration = true;
   }
   enable_autostart_ =
       ini_->GetBoolValue(section_, "enable_autostart", enable_autostart_);
@@ -394,8 +408,7 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents) {
   if (host.LoadData(contents.c_str(), contents.size()) < 0 ||
       host.GetLongValue(section_, "shared_identity_config_version", 0) != 1) return -1;
   const bool self_hosted = host.GetBoolValue(section_, "enable_self_hosted", false);
-  const std::string server = host.GetValue(section_, "signal_server_host", "");
-  const long port = host.GetLongValue(section_, "signal_server_port", 0);
+  const auto endpoint = ReadSignalEndpoint(host, section_, self_hosted);
   const long turn = host.GetLongValue(section_, "turn_mode", static_cast<long>(turn_mode_));
   const long codec = host.GetLongValue(section_, "video_encode_format", static_cast<long>(video_encode_format_));
   const int direct_bps = ReadStartingBitrate(
@@ -407,12 +420,10 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents) {
       kDefaultDisableReceiverPaddingProbing);
   const bool trusted = host.GetBoolValue(section_, "trusted_devices_only", false);
   const bool lock = host.GetBoolValue(section_, "lock_on_disconnect", true);
-  MiniRtcSignalServerAddress address{};
-  if (!IsValidTurnModeValue(turn) || codec < 0 || codec > 1 ||
-      (self_hosted && (port < 1 || port > 65535 ||
-       MiniRtcParseSignalServerAddress(server.data(), server.size(), &address) != 0))) return -1;
+  if (!IsValidTurnModeValue(turn) || codec < 0 || codec > 1) return -1;
   if (StoreValues({{"enable_self_hosted", self_hosted ? "true" : "false"},
-                   {"signal_server_host", server}, {"signal_server_port", std::to_string(port)},
+                   {"signal_server_host", endpoint.host},
+                   {"signal_server_port", std::to_string(endpoint.port)},
                    {"turn_mode", std::to_string(turn)}, {"video_encode_format", std::to_string(codec)},
                    {"direct_start_bitrate_bps", std::to_string(direct_bps)},
                    {"relay_start_bitrate_bps", std::to_string(relay_bps)},
@@ -421,8 +432,8 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents) {
                    {"trusted_devices_only", trusted ? "true" : "false"},
                    {"lock_on_disconnect", lock ? "true" : "false"}}) != 0) return -1;
   enable_self_hosted_ = self_hosted;
-  signal_server_host_ = server;
-  signal_server_port_ = static_cast<int>(port);
+  signal_server_host_ = endpoint.host;
+  signal_server_port_ = endpoint.port;
   turn_mode_ = static_cast<TURN_MODE>(turn);
   direct_start_bitrate_bps_ = direct_bps;
   relay_start_bitrate_bps_ = relay_bps;
@@ -550,14 +561,14 @@ int ConfigCenter::SetAutostart(bool enabled) {
   CommitIni(true);
   return 0;
 #else
-  const bool previous = IsAutostartEnabled("CrossDesk");
+  const bool previous = IsAutostartEnabled(kDesktopAppName);
   const auto configure = [](bool value) {
-    return value ? EnableAutostart("CrossDesk") : DisableAutostart("CrossDesk");
+    return value ? EnableAutostart(kDesktopAppName) : DisableAutostart(kDesktopAppName);
   };
 #if defined(__linux__) && !defined(__OHOS__)
   // Repair old deb entries even when the saved boolean is unchanged, keeping
   // desktop-managed disabled flags and custom commands intact.
-  if (enabled && previous && !platform::MigrateLegacyAutostart("CrossDesk")) {
+  if (enabled && previous && !platform::MigrateLegacyAutostart(kDesktopAppName)) {
     LOG_ERROR("Failed to migrate Linux autostart");
     return -1;
   }
@@ -807,7 +818,7 @@ bool ConfigCenter::IsEnableAutostart() const {
 #elif defined(__linux__) && !defined(__OHOS__)
   // Uninstalling or desktop startup settings can remove the registration while
   // leaving config.ini intact. Report the actual entry, not the saved intent.
-  return IsAutostartEnabled("CrossDesk");
+  return IsAutostartEnabled(kDesktopAppName);
 #else
   return enable_autostart_;
 #endif

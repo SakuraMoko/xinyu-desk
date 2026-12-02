@@ -12,6 +12,6 @@ CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "crossdesk.manifest"
 #endif
 
 #define CROSSDESK_FILE_DESCRIPTION "鑫钰desk"
-#define CROSSDESK_ORIGINAL_FILENAME "CrossDesk.exe"
+#define CROSSDESK_ORIGINAL_FILENAME "XinyuDesk.exe"
 
 #include "version_info.rcinc"

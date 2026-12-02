@@ -112,15 +112,15 @@ int main() {
   ok &= ExpectContains("crossdesk_portable.rc", portable_rc,
                        "version_info.rcinc");
   ok &= ExpectContains("crossdesk_service.rc", service_rc,
-                       "crossdesk_service.exe");
+                       "xinyudesk_service.exe");
   ok &= ExpectContains("crossdesk_session_helper.rc", session_helper_rc,
-                       "crossdesk_session_helper.exe");
+                       "xinyudesk_session_helper.exe");
   ok &= ExpectContains("crossdesk_session_helper.rc", session_helper_rc,
                        "CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "
                        "\"crossdesk_session_helper.manifest\"");
   ok &= ExpectContains("crossdesk_session_helper.rc", session_helper_rc,
                        "version_info.rcinc");
-  ok &= ExpectContains("wgc_plugin.rc", wgc_plugin_rc, "wgc_plugin.dll");
+  ok &= ExpectContains("wgc_plugin.rc", wgc_plugin_rc, "xinyudesk_wgc_plugin.dll");
   ok &= ExpectContains("version_info.rcinc", version_info, "ProductName");
   ok &= ExpectContains("version_info.rcinc", version_info,
                        "ProductVersion");
